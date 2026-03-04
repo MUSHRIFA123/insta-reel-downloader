@@ -1,39 +1,54 @@
 const express = require("express");
-const cors = require("cors");
-const { exec } = require("child_process");
+const path = require("path");
+
+const ytdlp = require("yt-dlp-exec");
 
 const app = express();
 
-app.use(cors());
 app.use(express.json());
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public")));
 
-app.get("/health", (req, res) => {
-  res.send("OK");
-});
-
-app.post("/download", (req, res) => {
+// Download route
+app.post("/download", async (req, res) => {
   const { url } = req.body;
 
   if (!url) {
-    return res.status(400).json({ error: "URL is required" });
+    return res.json({ error: "No URL" });
   }
 
-  const command = `yt-dlp -f mp4 -g "${url}"`;
+  try {
+    const output = await ytdlp(url, {
+      getUrl: true,
+      noWarnings: true,
+      noCheckCertificates: true,
+      preferFreeFormats: true,
+      youtubeSkipDashManifest: true
+    });
 
-  exec(command, (error, stdout, stderr) => {
-    if (error) {
-      console.error(stderr);
-      return res.status(500).json({ error: "yt-dlp failed" });
+    /*
+      yt-dlp-exec returns:
+      - string (single url)
+      - or array of urls
+    */
+
+    let videoUrl;
+
+    if (Array.isArray(output)) {
+      videoUrl = output[0];
+    } else {
+      videoUrl = output;
     }
 
-    const videoUrl = stdout.trim();
     res.json({ videoUrl });
-  });
+
+  } catch (err) {
+    console.error("yt-dlp error:", err);
+    res.status(500).json({ error: "Failed" });
+  }
 });
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log("Server running at http://localhost:" + PORT);
+app.listen(PORT, () => {
+  console.log("Server running on port " + PORT);
 });
