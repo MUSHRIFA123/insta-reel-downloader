@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Instagram Reels Downloader</title>
+  <meta charset="UTF-8"/>
+
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        }
+
+    /* navbar */
+    .navbar {
+      background: #111;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      margin-left: 15px;
+      font-size: 14px;
+    }
+
+    .navbar .logo {
+      font-weight: bold;
+      font-size: 16px;
+      color: white;
+    }
+
+    /* main container */
+    .container {
+      padding: 30px;
+      max-width: 600px;
+      margin: auto;
+      flex: 1;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .ad {
+      margin: 20px 0;
+      background: #f3f3f3;
+      padding: 10px;
+      text-align: center;
+    }
+
+    /* footer */
+    footer {
+      background: #111;
+      color: #ccc;
+      text-align: center;
+      padding: 15px 10px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    footer a {
+      color: #ccc;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <div class="logo">Reels Downloader</div>
+    <div>
+      <a href="/">Home</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+
+    <h2>Instagram Reels Downloader</h2>
+
+    <input id="url" placeholder="Paste Instagram Reel URL" />
+    <br/>
+    <button onclick="download()">Download</button>
+
+    <div class="ad">
+      Ad space
+    </div>
+
+    <p id="status"></p>
+
+    <p>
+      This tool is for personal and fair use only.
+      We do not host any media.
+    </p>
+
+    <p>
+      <a href="/privacy.html">Privacy Policy</a> |
+      <a href="/contact.html">Contact</a>
+    </p>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>© 2026 Reels Downloader · All rights reserved</div>
+
+    <div style="margin-top:8px;">
+      <a href="/">Home</a> |
+      <a href="/privacy.html">Privacy Policy</a> |
+      <a href="/contact.html">Contact</a>
+    </div>
+
+    <div style="margin-top:8px;">
+      This website does not host any media files.
+    </div>
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    async function download() {
+
+      const url = document.getElementById("url").value;
+
+      document.getElementById("status").innerText = "Processing...";
+
+      const res = await fetch("/download", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+
+      const data = await res.json();
+
+      if (data.videoUrl) {
+        window.open(data.videoUrl, "_blank");
+        document.getElementById("status").innerText = "Download link opened.";
+      } else {
+        document.getElementById("status").innerText = "Failed to fetch reel.";
+      }
+    }
+  </script>
+
+</body>
+</html>
