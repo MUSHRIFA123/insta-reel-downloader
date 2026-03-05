@@ -1,6 +1,5 @@
 const express = require("express");
 const path = require("path");
-
 const ytdlp = require("yt-dlp-exec");
 
 const app = express();
@@ -8,12 +7,11 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-// Download route
 app.post("/download", async (req, res) => {
   const { url } = req.body;
 
   if (!url) {
-    return res.json({ error: "No URL" });
+    return res.json({ error: "No URL provided" });
   }
 
   try {
@@ -22,14 +20,13 @@ app.post("/download", async (req, res) => {
       noWarnings: true,
       noCheckCertificates: true,
       preferFreeFormats: true,
-      youtubeSkipDashManifest: true
-    });
+      youtubeSkipDashManifest: true,
 
-    /*
-      yt-dlp-exec returns:
-      - string (single url)
-      - or array of urls
-    */
+      addHeader: [
+        "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
+        "Accept-Language: en-US,en;q=0.9"
+      ]
+    });
 
     let videoUrl;
 
@@ -43,7 +40,7 @@ app.post("/download", async (req, res) => {
 
   } catch (err) {
     console.error("yt-dlp error:", err);
-    res.status(500).json({ error: "Failed" });
+    res.status(500).json({ error: "Failed to fetch reel." });
   }
 });
 

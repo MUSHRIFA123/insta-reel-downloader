@@ -1,192 +1,95 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Instagram Reels Downloader</title>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Instagram Reels Downloader</title>
+<style>
 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-    }
+body{
+font-family:Arial;
+text-align:center;
+padding:40px;
+background:#f5f5f5;
+}
 
-    /* navbar */
-    .navbar {
-      background: #111;
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+input{
+width:400px;
+padding:10px;
+}
 
-    .navbar a {
-      color: white;
-      text-decoration: none;
-      margin-left: 15px;
-      font-size: 14px;
-    }
+button{
+padding:10px 20px;
+cursor:pointer;
+}
 
-    .navbar .logo {
-      font-weight: bold;
-      font-size: 16px;
-      color: white;
-    }
+video{
+margin-top:20px;
+max-width:500px;
+}
 
-    /* main container */
-    .container {
-      padding: 30px;
-      max-width: 600px;
-      margin: auto;
-      flex: 1;
-      text-align: center;
-    }
-
-    input {
-      width: 100%;
-      padding: 12px;
-      margin-top: 10px;
-      box-sizing: border-box;
-      font-size: 14px;
-    }
-
-    button {
-      padding: 10px 20px;
-      margin-top: 15px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .ad {
-      margin: 20px 0;
-      background: #f3f3f3;
-      padding: 15px;
-      text-align: center;
-      color: #555;
-    }
-
-    #status {
-      margin-top: 15px;
-      font-size: 14px;
-    }
-
-    footer {
-      background: #111;
-      color: #ccc;
-      text-align: center;
-      padding: 15px 10px;
-      font-size: 13px;
-    }
-
-    footer a {
-      color: #ccc;
-      text-decoration: none;
-      margin: 0 8px;
-    }
-  </style>
+</style>
 </head>
+
 <body>
 
-  <!-- NAVBAR -->
-  <div class="navbar">
-    <div class="logo">Reels Downloader</div>
-    <div>
-      <a href="/">Home</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
+<h2>Instagram Reels Downloader</h2>
 
-  <!-- MAIN -->
-  <div class="container">
+<input id="url" placeholder="Paste Instagram Reel URL"/>
+<button onclick="download()">Download</button>
 
-    <h2>Instagram Reels Downloader</h2>
+<p id="status"></p>
 
-    <input
-      id="url"
-      type="text"
-      placeholder="Paste Instagram Reel URL here"
-    />
-
-    <br/>
-
-    <button onclick="downloadReel()">Download</button>
-
-    <div class="ad">
-      Ad space
-    </div>
-
-    <p id="status"></p>
-
-    <p style="font-size:13px;">
-      This tool is for personal and fair use only.  
-      We do not host any media.
-    </p>
-
-    <p>
-      <a href="/privacy.html">Privacy Policy</a> |
-      <a href="/contact.html">Contact</a>
-    </p>
-
-  </div>
-
-  <!-- FOOTER -->
-  <footer>
-    <div>© 2026 Reels Downloader · All rights reserved</div>
-
-    <div style="margin-top:8px;">
-      <a href="/">Home</a> |
-      <a href="/privacy.html">Privacy Policy</a> |
-      <a href="/contact.html">Contact</a>
-    </div>
-
-    <div style="margin-top:8px;">
-      This website does not host any media files.
-    </div>
-  </footer>
+<div id="result"></div>
 
 <script>
-async function downloadReel() {
 
-  const url = document.getElementById("url").value.trim();
-  const status = document.getElementById("status");
+async function download(){
 
-  if (!url) {
-    status.innerText = "Please paste a reel link.";
-    return;
-  }
+const url=document.getElementById("url").value;
 
-  status.innerText = "Processing... Please wait.";
+document.getElementById("status").innerText="Processing...";
 
-  try {
+const res=await fetch("/download",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({url})
+});
 
-    const res = await fetch("/download", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ url })
-    });
+const data=await res.json();
 
-    const data = await res.json();
+if(data.videoUrl){
 
-    if (data.videoUrl) {
-      status.innerText = "Opening download link...";
-      window.open(data.videoUrl, "_blank");
-    } else {
-      status.innerText = "Failed to fetch reel.";
-    }
+document.getElementById("status").innerText="Download ready";
 
-  } catch (err) {
-    console.error(err);
-    status.innerText = "Server error. Try again.";
-  }
+document.getElementById("result").innerHTML=
+`
+<video controls src="${data.videoUrl}"></video>
+<br><br>
+<a href="${data.videoUrl}" download>
+<button>Download Video</button>
+</a>
+`;
+
+}else{
+
+document.getElementById("status").innerText=data.error;
+
 }
+
+}
+
 </script>
+
+<br><br>
+
+<p>
+This tool is for personal and fair use only.  
+We do not host any media.
+</p>
+
+<a href="#">Privacy Policy</a> |
+<a href="#">Contact</a>
 
 </body>
 </html>

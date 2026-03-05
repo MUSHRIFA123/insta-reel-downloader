@@ -1,8 +1,8 @@
 {
   "name": "insta-reel-downloader",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Download Instagram reels easily",
+  "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node server.js",
